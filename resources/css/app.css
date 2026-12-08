@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-brand-maroon: #7F1D1D;
+    --color-brand-maroon-hover: #991B1B;
+    --color-brand-red: #DC2626;
+    --color-brand-sky: #0284C7;
+    --color-accent-orange: #EA580C;
+}
+
+@layer base {
+    :root {
+        --pm-bg: #FAF9F6;
+        --pm-surface: #FFFFFF;
+        --pm-surface-alt: #F1F5F9;
+        --pm-border: #E2E8F0;
+        --pm-text: #0F172A;
+        --pm-muted: #475569;
+        --pm-maroon: #7F1D1D;
+        --pm-maroon-hover: #991B1B;
+        --pm-gold: #854D0E;
+        --pm-gold-soft: #FEF3C7;
+        --pm-red: #DC2626;
+        --pm-danger: #DC2626;
+        --pm-danger-soft: #FEE2E2;
+        --pm-sky: #0369A1;
+        --pm-sky-soft: #E0F2FE;
+        --pm-orange: #9A3412;
+        --pm-orange-soft: #FFEDD5;
+        --pm-success: #15803D;
+        --pm-success-soft: #DCFCE7;
+    }
+
+    html.dark {
+        --pm-bg: #111318;
+        --pm-surface: #1A1D24;
+        --pm-surface-alt: #232732;
+        --pm-border: #2D3340;
+        --pm-text: #F8FAFC;
+        --pm-muted: #94A3B8;
+        --pm-maroon: #991B1B;
+        --pm-maroon-hover: #B91C1C;
+        --pm-gold: #E5BA63;
+        --pm-gold-soft: #422006;
+        --pm-red: #EF4444;
+        --pm-danger: #F87171;
+        --pm-danger-soft: #450A0A;
+        --pm-sky: #38BDF8;
+        --pm-sky-soft: #0C4A6E;
+        --pm-orange: #FB923C;
+        --pm-orange-soft: #431407;
+        --pm-success: #4ADE80;
+        --pm-success-soft: #14532D;
+    }
+
+    body {
+        background-color: var(--pm-bg);
+        color: var(--pm-text);
+        font-family: var(--font-sans);
+    }
+}
+
+.pm-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.pm-focus:focus-visible {
+    outline: 2px solid var(--pm-sky);
+    outline-offset: 2px;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--pm-text);
+    -webkit-box-shadow: 0 0 0 1000px var(--pm-bg) inset;
+    transition: background-color 5000s ease-in-out 0s;
+}

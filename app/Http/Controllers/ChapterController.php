@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Chapter;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class ChapterController extends Controller
+{
+    public function index(): View
+    {
+        $subjects = DB::table('subjects')->get()->keyBy('id');
+        $chapters = Chapter::query()
+            ->withCount('materials')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->paginate(15);
+
+        $chapters->getCollection()->each(function (Chapter $c) use ($subjects) {
+            $c->subject = $subjects->get($c->subject_id);
+        });
+
+        return view('admin.chapters.index', compact('chapters'));
+    }
+
+    public function create(): View
+    {
+        return view('admin.chapters.create', [
+            'subjects' => DB::table('subjects')->where('is_active', true)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'subject_id' => ['required', 'exists:subjects,id'],
+            'title' => ['required', 'string', 'max:160'],
+            'description' => ['nullable', 'string'],
+            'sort_order' => ['required', 'integer', 'min:1'],
+            'is_published' => ['nullable', 'boolean'],
+        ]);
+
+        Chapter::create([
+            'subject_id' => $validated['subject_id'],
+            'title' => $validated['title'],
+            'slug' => $this->uniqueSlug($validated['title']),
+            'description' => $validated['description'] ?? null,
+            'sort_order' => $validated['sort_order'],
+            'is_published' => $request->boolean('is_published'),
+        ]);
+
+        return redirect()->route('admin.chapters.index')->with('success', 'Bab pembelajaran berhasil ditambahkan.');
+    }
+
+    public function edit(Chapter $chapter): View
+    {
+        return view('admin.chapters.edit', [
+            'chapter' => $chapter,
+            'subjects' => DB::table('subjects')->where('is_active', true)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function update(Request $request, Chapter $chapter): RedirectResponse
+    {
+        $validated = $request->validate([
+            'subject_id' => ['required', 'exists:subjects,id'],
+            'title' => ['required', 'string', 'max:160'],
+            'description' => ['nullable', 'string'],
+            'sort_order' => ['required', 'integer', 'min:1'],
+            'is_published' => ['nullable', 'boolean'],
+        ]);
+
+        $chapter->update([
+            'subject_id' => $validated['subject_id'],
+            'title' => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'sort_order' => $validated['sort_order'],
+            'is_published' => $request->boolean('is_published'),
+        ]);
+
+        return redirect()->route('admin.chapters.index')->with('success', 'Bab pembelajaran berhasil diperbarui.');
+    }
+
+    public function destroy(Chapter $chapter): RedirectResponse
+    {
+        $title = $chapter->title;
+        $chapter->delete();
+
+        return redirect()->route('admin.chapters.index')->with('success', "Bab {$title} berhasil dihapus.");
+    }
+
+    private function uniqueSlug(string $title): string
+    {
+        $base = Str::slug($title);
+        $slug = $base;
+        $counter = 2;
+        while (Chapter::where('slug', $slug)->exists()) {
+            $slug = "{$base}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+}
