@@ -63,9 +63,9 @@ class MaterialController extends Controller
         ]);
     }
 
-    public function show(Request $request, Material $material): View
+    public function show(Request $request, int $id): View
     {
-        $material->load(['chapter', 'attachments', 'author']);
+        $material = Material::with(['chapter', 'attachments', 'author'])->findOrFail($id);
         abort_unless($material->is_published && $material->chapter?->is_published, 404);
 
         $isCompleted = DB::table('material_progress')
@@ -76,8 +76,9 @@ class MaterialController extends Controller
         return view('murid.materials.show', compact('material', 'isCompleted'));
     }
 
-    public function complete(Request $request, Material $material, GamificationService $gamification): RedirectResponse
+    public function complete(Request $request, int $id, GamificationService $gamification): RedirectResponse
     {
+        $material = Material::findOrFail($id);
         abort_unless($material->is_published && $material->chapter?->is_published, 404);
 
         $now = now();
@@ -131,19 +132,21 @@ class MaterialController extends Controller
         return redirect()->route("{$prefix}.materials.index")->with('success', 'Materi pembelajaran berhasil ditambahkan.');
     }
 
-    public function edit(Request $request, Material $material): View
+    public function edit(Request $request, int $id): View
     {
+        $material = Material::with('attachments')->findOrFail($id);
         $this->authorizeIfGuru($request, $material);
         $prefix = $request->user()->hasRole(Role::GURU) ? 'guru' : 'admin';
 
         return view("{$prefix}.materials.edit", [
-            'material' => $material->load('attachments'),
+            'material' => $material,
             'chapters' => Chapter::orderBy('sort_order')->get(),
         ]);
     }
 
-    public function update(Request $request, Material $material): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $material = Material::findOrFail($id);
         $this->authorizeIfGuru($request, $material);
 
         $validated = $request->validate([
@@ -173,8 +176,9 @@ class MaterialController extends Controller
         return redirect()->route("{$prefix}.materials.edit", $material)->with('success', 'Materi pembelajaran berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, Material $material): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
+        $material = Material::findOrFail($id);
         $this->authorizeIfGuru($request, $material);
 
         foreach ($material->attachments as $attachment) {
@@ -188,8 +192,10 @@ class MaterialController extends Controller
         return redirect()->route("{$prefix}.materials.index")->with('success', "Materi {$title} berhasil dihapus.");
     }
 
-    public function destroyAttachment(Request $request, Material $material, MaterialAttachment $attachment): RedirectResponse
+    public function destroyAttachment(Request $request, int $materialId, int $attachmentId): RedirectResponse
     {
+        $material = Material::findOrFail($materialId);
+        $attachment = MaterialAttachment::findOrFail($attachmentId);
         $this->authorizeIfGuru($request, $material);
         abort_unless($attachment->material_id === $material->id, 404);
 

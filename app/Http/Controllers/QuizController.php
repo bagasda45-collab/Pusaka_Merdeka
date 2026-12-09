@@ -44,8 +44,9 @@ class QuizController extends Controller
         return view('admin.quizzes.index', compact('quizzes'));
     }
 
-    public function show(Request $request, Quiz $quiz): View
+    public function show(Request $request, int $id): View
     {
+        $quiz = Quiz::findOrFail($id);
         $this->authorizeStudentAccess($request, $quiz);
         $quiz->load(['chapter', 'questions.options']);
 
@@ -56,8 +57,9 @@ class QuizController extends Controller
         return view('murid.quizzes.show', compact('quiz', 'attempts'));
     }
 
-    public function submit(Request $request, Quiz $quiz, QuizService $quizService, GamificationService $gamification): RedirectResponse
+    public function submit(Request $request, int $id, QuizService $quizService, GamificationService $gamification): RedirectResponse
     {
+        $quiz = Quiz::findOrFail($id);
         $this->authorizeStudentAccess($request, $quiz);
         if (! $quiz->isAvailableNow()) {
             return back()->withErrors(['error' => 'Kuis tidak sedang berada dalam jadwal pengerjaan.']);
@@ -74,8 +76,10 @@ class QuizController extends Controller
         return redirect()->route('murid.quizzes.result', [$quiz, $attempt])->with('success', 'Kuis berhasil dikumpulkan.');
     }
 
-    public function result(Request $request, Quiz $quiz, QuizAttempt $attempt): View
+    public function result(Request $request, int $quizId, int $attemptId): View
     {
+        $quiz = Quiz::findOrFail($quizId);
+        $attempt = QuizAttempt::findOrFail($attemptId);
         abort_unless($attempt->quiz_id === $quiz->id && $attempt->user_id === $request->user()->id, 403);
         $attempt->load(['answers.question.options', 'answers.option']);
 
@@ -126,8 +130,9 @@ class QuizController extends Controller
         return redirect()->route("{$prefix}.quizzes.edit", $quiz)->with('success', 'Kuis berhasil dibuat. Tambahkan pertanyaan di bawah.');
     }
 
-    public function edit(Request $request, Quiz $quiz): View
+    public function edit(Request $request, int $id): View
     {
+        $quiz = Quiz::findOrFail($id);
         $this->authorizeIfGuru($request, $quiz);
         $quiz->load(['questions.options', 'attempts.user']);
         $isGuru = $request->user()->hasRole(Role::GURU);
@@ -141,8 +146,9 @@ class QuizController extends Controller
         ]);
     }
 
-    public function update(Request $request, Quiz $quiz): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $quiz = Quiz::findOrFail($id);
         $this->authorizeIfGuru($request, $quiz);
 
         $validated = $request->validate([
@@ -172,8 +178,9 @@ class QuizController extends Controller
         return back()->with('success', 'Pengaturan kuis berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, Quiz $quiz): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
+        $quiz = Quiz::findOrFail($id);
         $this->authorizeIfGuru($request, $quiz);
         $title = $quiz->title;
         $quiz->delete();
@@ -182,8 +189,9 @@ class QuizController extends Controller
         return redirect()->route("{$prefix}.quizzes.index")->with('success', "Kuis {$title} berhasil dihapus.");
     }
 
-    public function storeQuestion(Request $request, Quiz $quiz, QuizService $quizService): RedirectResponse
+    public function storeQuestion(Request $request, int $id, QuizService $quizService): RedirectResponse
     {
+        $quiz = Quiz::findOrFail($id);
         $this->authorizeIfGuru($request, $quiz);
 
         $validated = $request->validate([
@@ -201,8 +209,10 @@ class QuizController extends Controller
         return back()->with('success', 'Pertanyaan baru berhasil ditambahkan ke kuis.');
     }
 
-    public function destroyQuestion(Request $request, Quiz $quiz, Question $question): RedirectResponse
+    public function destroyQuestion(Request $request, int $quizId, int $questionId): RedirectResponse
     {
+        $quiz = Quiz::findOrFail($quizId);
+        $question = Question::findOrFail($questionId);
         $this->authorizeIfGuru($request, $quiz);
         abort_unless($question->quiz_id === $quiz->id, 404);
         $question->delete();

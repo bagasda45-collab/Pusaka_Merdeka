@@ -33,9 +33,9 @@ class ClassController extends Controller
 
         if ($search = trim((string) $request->string('q'))) {
             $query->where(function ($q) use ($search) {
-                $q->whereLike('name', "%{$search}%")
-                    ->orWhereLike('grade_level', "%{$search}%")
-                    ->orWhereLike('academic_year', "%{$search}%");
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('grade_level', 'like', "%{$search}%")
+                    ->orWhere('academic_year', 'like', "%{$search}%");
             });
         }
 
@@ -76,8 +76,10 @@ class ClassController extends Controller
         return redirect()->route('admin.classes.show', $schoolClass)->with('success', 'Kelas baru berhasil dibuat.');
     }
 
-    public function show(Request $request, SchoolClass $schoolClass): View
+    public function show(Request $request, int $id): View
     {
+        $schoolClass = SchoolClass::findOrFail($id);
+
         if ($request->user()->hasRole(Role::GURU)) {
             $isAssigned = $request->user()->teachingClasses()->where('classes.id', $schoolClass->id)->exists();
             abort_unless($isAssigned, 403, 'Anda tidak ditugaskan pada kelas ini.');
@@ -106,13 +108,17 @@ class ClassController extends Controller
         ]);
     }
 
-    public function edit(SchoolClass $schoolClass): View
+    public function edit(int $id): View
     {
+        $schoolClass = SchoolClass::findOrFail($id);
+
         return view('admin.classes.edit', ['schoolClass' => $schoolClass]);
     }
 
-    public function update(Request $request, SchoolClass $schoolClass): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $schoolClass = SchoolClass::findOrFail($id);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'grade_level' => ['required', 'string', 'max:20'],
@@ -130,16 +136,18 @@ class ClassController extends Controller
         return redirect()->route('admin.classes.show', $schoolClass)->with('success', 'Informasi kelas berhasil diperbarui.');
     }
 
-    public function destroy(SchoolClass $schoolClass): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
+        $schoolClass = SchoolClass::findOrFail($id);
         $name = $schoolClass->name;
         $schoolClass->delete();
 
         return redirect()->route('admin.classes.index')->with('success', "Kelas {$name} berhasil dihapus.");
     }
 
-    public function assignTeacher(Request $request, SchoolClass $schoolClass): RedirectResponse
+    public function assignTeacher(Request $request, int $id): RedirectResponse
     {
+        $schoolClass = SchoolClass::findOrFail($id);
         $validated = $request->validate(['user_id' => ['required', 'exists:users,id']]);
         $teacher = User::with('role')->findOrFail($validated['user_id']);
         if (! $teacher->hasRole(Role::GURU)) {
@@ -150,15 +158,18 @@ class ClassController extends Controller
         return back()->with('success', "{$teacher->name} ditambahkan sebagai guru di kelas {$schoolClass->name}.");
     }
 
-    public function removeTeacher(SchoolClass $schoolClass, User $user): RedirectResponse
+    public function removeTeacher(int $classId, int $userId): RedirectResponse
     {
+        $schoolClass = SchoolClass::findOrFail($classId);
+        $user = User::findOrFail($userId);
         $schoolClass->teachers()->detach($user->id);
 
         return back()->with('success', "{$user->name} dihapus dari pengajar kelas {$schoolClass->name}.");
     }
 
-    public function assignStudent(Request $request, SchoolClass $schoolClass): RedirectResponse
+    public function assignStudent(Request $request, int $id): RedirectResponse
     {
+        $schoolClass = SchoolClass::findOrFail($id);
         $validated = $request->validate(['user_id' => ['required', 'exists:users,id']]);
         $student = User::with('role')->findOrFail($validated['user_id']);
         if (! $student->hasRole(Role::MURID)) {
@@ -169,15 +180,20 @@ class ClassController extends Controller
         return back()->with('success', "{$student->name} ditambahkan ke kelas {$schoolClass->name}.");
     }
 
-    public function removeStudent(SchoolClass $schoolClass, User $user): RedirectResponse
+    public function removeStudent(int $classId, int $userId): RedirectResponse
     {
+        $schoolClass = SchoolClass::findOrFail($classId);
+        $user = User::findOrFail($userId);
         $schoolClass->students()->detach($user->id);
 
         return back()->with('success', "{$user->name} dikeluarkan dari kelas {$schoolClass->name}.");
     }
 
-    public function moveStudent(Request $request, SchoolClass $schoolClass, User $user): RedirectResponse
+    public function moveStudent(Request $request, int $classId, int $userId): RedirectResponse
     {
+        $schoolClass = SchoolClass::findOrFail($classId);
+        $user = User::findOrFail($userId);
+
         $validated = $request->validate([
             'target_class_id' => ['required', 'exists:classes,id', Rule::notIn([$schoolClass->id])],
         ]);

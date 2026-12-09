@@ -114,8 +114,10 @@ class DetectiveController extends Controller
         return view('murid.detective.index', compact('caseCards', 'completedCount', 'allAchievements', 'ownedAchievementIds', 'summary'));
     }
 
-    public function updateCase(Request $request, DetectiveCase $detectiveCase): RedirectResponse
+    public function updateCase(Request $request, string $caseKey): RedirectResponse
     {
+        $detectiveCase = $this->findCase($caseKey);
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'difficulty' => ['required', 'in:Mudah,Normal,Sulit,Sangat Sulit'],
@@ -135,8 +137,10 @@ class DetectiveController extends Controller
         return back()->with('success', "Kasus {$detectiveCase->level_number} ({$detectiveCase->title}) berhasil diperbarui.");
     }
 
-    public function storeEvidence(Request $request, DetectiveCase $detectiveCase): RedirectResponse
+    public function storeEvidence(Request $request, string $caseKey): RedirectResponse
     {
+        $detectiveCase = $this->findCase($caseKey);
+
         $validated = $request->validate([
             'code' => ['required', 'string', 'max:40', 'alpha_dash'],
             'name' => ['required', 'string', 'max:120'],
@@ -160,8 +164,9 @@ class DetectiveController extends Controller
         return back()->with('success', "Bukti {$validated['name']} ditambahkan ke Kasus {$detectiveCase->level_number}.");
     }
 
-    public function play(Request $request, DetectiveCase $detectiveCase, DetectiveService $detective): View
+    public function play(Request $request, string $caseKey, DetectiveService $detective): View
     {
+        $detectiveCase = $this->findCase($caseKey);
         abort_unless($detectiveCase->is_active, 404);
         abort_unless($detective->isCaseUnlocked($request->user(), $detectiveCase), 403, 'Selesaikan kasus sebelumnya terlebih dahulu untuk membuka kasus ini.');
 
@@ -246,5 +251,12 @@ class DetectiveController extends Controller
     public function verdict(Request $request, int $session, int $verdict, DetectiveService $detective, GamificationService $gamification): JsonResponse
     {
         return response()->json($detective->submitVerdict($detective->findSessionForUser($session, $request->user()), $verdict, $gamification));
+    }
+
+    private function findCase(string $caseKey): DetectiveCase
+    {
+        return is_numeric($caseKey)
+            ? DetectiveCase::findOrFail((int) $caseKey)
+            : DetectiveCase::where('slug', $caseKey)->firstOrFail();
     }
 }

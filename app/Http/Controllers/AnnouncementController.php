@@ -98,17 +98,19 @@ class AnnouncementController extends Controller
         return back()->with('success', "Pengumuman berhasil diterbitkan dan dikirim ke {$sentCount} pengguna.");
     }
 
-    public function destroy(Request $request, Announcement $announcement, AuditLogService $audit): RedirectResponse
+    public function destroy(Request $request, int $id, AuditLogService $audit): RedirectResponse
     {
+        $announcement = Announcement::findOrFail($id);
+
         if ($request->user()->hasRole(Role::GURU)) {
             abort_unless($announcement->created_by === $request->user()->id, 403);
         }
 
         $title = $announcement->title;
-        $id = $announcement->id;
+        $announcementId = $announcement->id;
         $announcement->delete();
         $action = $request->user()->hasRole(Role::GURU) ? 'guru.announcement.deleted' : 'announcement.deleted';
-        $audit->record($action, "Pengumuman dihapus: {$title}.", $request->user(), 'Announcement', $id, [], $request);
+        $audit->record($action, "Pengumuman dihapus: {$title}.", $request->user(), 'Announcement', $announcementId, [], $request);
 
         return back()->with('success', 'Pengumuman berhasil dihapus.');
     }
@@ -138,8 +140,9 @@ class AnnouncementController extends Controller
         return view('notifications.index', compact('notifications', 'announcements'));
     }
 
-    public function markRead(Request $request, UserNotification $notification): RedirectResponse
+    public function markRead(Request $request, int $id): RedirectResponse
     {
+        $notification = UserNotification::findOrFail($id);
         abort_unless($notification->user_id === $request->user()->id, 403);
         if ($notification->read_at === null) {
             $notification->update(['read_at' => now()]);

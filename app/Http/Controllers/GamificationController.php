@@ -25,8 +25,10 @@ class GamificationController extends Controller
         ]);
     }
 
-    public function updateLevel(Request $request, Level $level): RedirectResponse
+    public function updateLevel(Request $request, int $id): RedirectResponse
     {
+        $level = Level::findOrFail($id);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'min_xp' => ['required', 'integer', 'min:0'],
@@ -37,8 +39,9 @@ class GamificationController extends Controller
         return back()->with('success', "Level {$level->level_number} ({$level->name}) berhasil diperbarui.");
     }
 
-    public function toggleBadge(Badge $badge): RedirectResponse
+    public function toggleBadge(int $id): RedirectResponse
     {
+        $badge = Badge::findOrFail($id);
         $badge->update(['is_active' => ! $badge->is_active]);
 
         return back()->with('success', "Status badge {$badge->name} berhasil diubah.");
@@ -61,8 +64,9 @@ class GamificationController extends Controller
         return back()->with('success', 'Template tantangan baru berhasil ditambahkan.');
     }
 
-    public function toggleChallenge(ChallengeTemplate $challenge): RedirectResponse
+    public function toggleChallenge(int $id): RedirectResponse
     {
+        $challenge = ChallengeTemplate::findOrFail($id);
         $challenge->update(['is_active' => ! $challenge->is_active]);
 
         return back()->with('success', "Status tantangan {$challenge->title} berhasil diubah.");

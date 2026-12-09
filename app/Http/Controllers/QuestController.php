@@ -100,8 +100,10 @@ class QuestController extends Controller
         ]);
     }
 
-    public function updateMission(Request $request, QuestMission $questMission): RedirectResponse
+    public function updateMission(Request $request, int $id): RedirectResponse
     {
+        $questMission = QuestMission::findOrFail($id);
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'objective_text' => ['required', 'string', 'max:255'],

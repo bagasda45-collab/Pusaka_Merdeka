@@ -165,9 +165,9 @@ class SystemController extends Controller
             ->when($actionFilter !== '', fn ($q) => $q->where('action', $actionFilter))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
-                    $sub->whereLike('description', "%{$search}%")
-                        ->orWhereLike('action', "%{$search}%")
-                        ->orWhereHas('user', fn ($u) => $u->whereLike('name', "%{$search}%")->orWhereLike('email', "%{$search}%"));
+                    $sub->where('description', 'like', "%{$search}%")
+                        ->orWhere('action', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
                 });
             })
             ->orderByDesc('created_at')

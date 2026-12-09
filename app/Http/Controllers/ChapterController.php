@@ -56,16 +56,20 @@ class ChapterController extends Controller
         return redirect()->route('admin.chapters.index')->with('success', 'Bab pembelajaran berhasil ditambahkan.');
     }
 
-    public function edit(Chapter $chapter): View
+    public function edit(int $id): View
     {
+        $chapter = Chapter::findOrFail($id);
+
         return view('admin.chapters.edit', [
             'chapter' => $chapter,
             'subjects' => DB::table('subjects')->where('is_active', true)->orderBy('name')->get(),
         ]);
     }
 
-    public function update(Request $request, Chapter $chapter): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $chapter = Chapter::findOrFail($id);
+
         $validated = $request->validate([
             'subject_id' => ['required', 'exists:subjects,id'],
             'title' => ['required', 'string', 'max:160'],
@@ -85,8 +89,9 @@ class ChapterController extends Controller
         return redirect()->route('admin.chapters.index')->with('success', 'Bab pembelajaran berhasil diperbarui.');
     }
 
-    public function destroy(Chapter $chapter): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
+        $chapter = Chapter::findOrFail($id);
         $title = $chapter->title;
         $chapter->delete();
 

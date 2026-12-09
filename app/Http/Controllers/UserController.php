@@ -20,8 +20,8 @@ class UserController extends Controller
 
         if ($search = trim((string) $request->string('q'))) {
             $query->where(function ($q) use ($search) {
-                $q->whereLike('name', "%{$search}%")
-                    ->orWhereLike('email', "%{$search}%");
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
@@ -81,16 +81,20 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'Pengguna baru berhasil ditambahkan.');
     }
 
-    public function edit(User $user): View
+    public function edit(int $id): View
     {
+        $user = User::with('role')->findOrFail($id);
+
         return view('admin.users.edit', [
-            'user' => $user->load('role'),
+            'user' => $user,
             'roles' => Role::orderBy('id')->get(),
         ]);
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $user = User::findOrFail($id);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
@@ -113,8 +117,10 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'Data pengguna berhasil diperbarui.');
     }
 
-    public function toggleStatus(Request $request, User $user): RedirectResponse
+    public function toggleStatus(Request $request, int $id): RedirectResponse
     {
+        $user = User::findOrFail($id);
+
         if ($user->id === $request->user()->id) {
             return back()->withErrors(['error' => 'Anda tidak dapat mengubah status aktif akun Anda sendiri.']);
         }
@@ -125,8 +131,10 @@ class UserController extends Controller
         return back()->with('success', "Akun {$user->name} berhasil {$label}.");
     }
 
-    public function resetPassword(Request $request, User $user): RedirectResponse
+    public function resetPassword(Request $request, int $id): RedirectResponse
     {
+        $user = User::findOrFail($id);
+
         $validated = $request->validate([
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
@@ -136,8 +144,10 @@ class UserController extends Controller
         return back()->with('success', "Kata sandi untuk {$user->name} berhasil direset.");
     }
 
-    public function destroy(Request $request, User $user): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
+        $user = User::findOrFail($id);
+
         if ($user->id === $request->user()->id) {
             return back()->withErrors(['error' => 'Anda tidak dapat menghapus akun Anda sendiri.']);
         }

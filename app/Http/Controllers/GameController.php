@@ -63,8 +63,10 @@ class GameController extends Controller
         ]);
     }
 
-    public function update(Request $request, Game $game): RedirectResponse
+    public function update(Request $request, string $gameKey): RedirectResponse
     {
+        $game = $this->findGame($gameKey);
+
         $validated = $request->validate([
             'difficulty' => ['required', 'in:mudah,sedang,sulit'],
             'xp_reward' => ['required', 'integer', 'min:0', 'max:500'],
@@ -82,8 +84,11 @@ class GameController extends Controller
         return back()->with('success', "Konfigurasi {$game->name} berhasil diperbarui.");
     }
 
-    public function updateClassSetting(Request $request, SchoolClass $schoolClass, Game $game): RedirectResponse
+    public function updateClassSetting(Request $request, int $classId, string $gameKey): RedirectResponse
     {
+        $schoolClass = SchoolClass::findOrFail($classId);
+        $game = $this->findGame($gameKey);
+
         $isAssigned = $request->user()->teachingClasses()->where('classes.id', $schoolClass->id)->exists();
         abort_unless($isAssigned, 403, 'Anda tidak ditugaskan pada kelas ini.');
 
@@ -107,8 +112,9 @@ class GameController extends Controller
         return back()->with('success', "Pengaturan {$game->name} untuk kelas {$schoolClass->name} disimpan.");
     }
 
-    public function play(Request $request, Game $game, GamificationService $gamification): View|RedirectResponse
+    public function play(Request $request, string $gameKey, GamificationService $gamification): View|RedirectResponse
     {
+        $game = $this->findGame($gameKey);
         abort_unless($game->is_active, 404);
 
         if ($game->slug === 'pancasila-detective') {
@@ -171,8 +177,9 @@ class GameController extends Controller
         return view($viewName, $data);
     }
 
-    public function storeSession(Request $request, Game $game, GamificationService $gamification): JsonResponse|RedirectResponse
+    public function storeSession(Request $request, string $gameKey, GamificationService $gamification): JsonResponse|RedirectResponse
     {
+        $game = $this->findGame($gameKey);
         abort_unless($game->is_active, 404);
 
         $validated = $request->validate([
@@ -360,5 +367,12 @@ class GameController extends Controller
             'xp_awarded' => $xpAwarded,
             'coin_awarded' => $coinAwarded,
         ]);
+    }
+
+    private function findGame(string $gameKey): Game
+    {
+        return is_numeric($gameKey)
+            ? Game::findOrFail((int) $gameKey)
+            : Game::where('slug', $gameKey)->firstOrFail();
     }
 }

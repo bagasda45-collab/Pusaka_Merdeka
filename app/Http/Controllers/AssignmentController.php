@@ -80,8 +80,10 @@ class AssignmentController extends Controller
         return redirect()->route('guru.assignments.index')->with('success', 'Tugas berhasil dibuat.');
     }
 
-    public function show(Request $request, Assignment $assignment): View
+    public function show(Request $request, int $id): View
     {
+        $assignment = Assignment::findOrFail($id);
+
         if ($request->user()->hasRole(Role::MURID)) {
             $this->authorizeStudentAccess($request, $assignment);
             $assignment->load(['chapter', 'author']);
@@ -97,8 +99,9 @@ class AssignmentController extends Controller
         return view('guru.assignments.show', compact('assignment'));
     }
 
-    public function edit(Request $request, Assignment $assignment): View
+    public function edit(Request $request, int $id): View
     {
+        $assignment = Assignment::findOrFail($id);
         $this->authorizeOwnership($request, $assignment);
 
         return view('guru.assignments.edit', [
@@ -108,8 +111,9 @@ class AssignmentController extends Controller
         ]);
     }
 
-    public function update(Request $request, Assignment $assignment): RedirectResponse
+    public function update(Request $request, int $id): RedirectResponse
     {
+        $assignment = Assignment::findOrFail($id);
         $this->authorizeOwnership($request, $assignment);
 
         $validated = $request->validate([
@@ -146,8 +150,9 @@ class AssignmentController extends Controller
         return redirect()->route('guru.assignments.show', $assignment)->with('success', 'Tugas berhasil diperbarui.');
     }
 
-    public function destroy(Request $request, Assignment $assignment): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
+        $assignment = Assignment::findOrFail($id);
         $this->authorizeOwnership($request, $assignment);
         if ($assignment->attachment_path) {
             Storage::disk('public')->delete($assignment->attachment_path);
@@ -158,8 +163,9 @@ class AssignmentController extends Controller
         return redirect()->route('guru.assignments.index')->with('success', "Tugas {$title} berhasil dihapus.");
     }
 
-    public function submit(Request $request, Assignment $assignment, GamificationService $gamification): RedirectResponse
+    public function submit(Request $request, int $id, GamificationService $gamification): RedirectResponse
     {
+        $assignment = Assignment::findOrFail($id);
         $this->authorizeStudentAccess($request, $assignment);
 
         $validated = $request->validate([
@@ -200,8 +206,10 @@ class AssignmentController extends Controller
         return back()->with('success', 'Tugas berhasil dikumpulkan.');
     }
 
-    public function grade(Request $request, Assignment $assignment, AssignmentSubmission $submission): RedirectResponse
+    public function grade(Request $request, int $assignmentId, int $submissionId): RedirectResponse
     {
+        $assignment = Assignment::findOrFail($assignmentId);
+        $submission = AssignmentSubmission::findOrFail($submissionId);
         $this->authorizeOwnership($request, $assignment);
         abort_unless($submission->assignment_id === $assignment->id, 404);
 
