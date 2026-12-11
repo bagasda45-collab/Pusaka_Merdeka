@@ -18,27 +18,41 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             @foreach ($games as $game)
                 @php
+                    $isComingSoon = in_array($game->slug, ['pancasila-detective', 'pancasila-quest'], true);
                     $stat = $statsByGame->get($game->id, ['plays' => 0, 'wins' => 0, 'best_score' => 0]);
                 @endphp
-                <article class="p-6 rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)] flex flex-col justify-between gap-5">
+                <article class="p-6 rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)] flex flex-col justify-between gap-5 {{ $isComingSoon ? 'opacity-85' : '' }}">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--pm-sky-soft)] text-[var(--pm-sky)]">{{ $game->category }}</span>
-                            <span class="text-xs font-bold text-[var(--pm-orange)] pm-tabular">+{{ $game->xp_reward }} XP / +{{ $game->coin_reward }} Koin</span>
+                            @if ($isComingSoon)
+                                <span class="text-xs font-bold px-2.5 py-1 rounded bg-[var(--pm-orange-soft)] text-[var(--pm-orange)]">Coming Soon</span>
+                            @else
+                                <span class="text-xs font-bold text-[var(--pm-orange)] pm-tabular">+{{ $game->xp_reward }} XP / +{{ $game->coin_reward }} Koin</span>
+                            @endif
                         </div>
                         <h2 class="text-xl font-bold pt-1">{{ $game->name }}</h2>
                         <p class="text-sm text-[var(--pm-muted)] leading-relaxed">{{ $game->description }}</p>
                     </div>
 
                     <div class="pt-4 border-t border-[var(--pm-border)] flex flex-wrap items-center justify-between gap-3">
-                        <div class="text-xs text-[var(--pm-muted)] pm-tabular">
-                            Dimainkan: <strong class="text-[var(--pm-text)]">{{ $stat['plays'] }}x</strong>
-                            | Menang: <strong class="text-[var(--pm-success)]">{{ $stat['wins'] }}x</strong>
-                            | Skor Terbaik: <strong class="text-[var(--pm-text)]">{{ $stat['best_score'] }}</strong>
-                        </div>
-                        <a href="{{ route('murid.games.play', $game) }}" class="pm-focus min-h-[42px] px-4 rounded-lg bg-[var(--pm-maroon)] hover:bg-[var(--pm-maroon-hover)] text-white text-xs font-semibold inline-flex items-center">
-                            Mainkan
-                        </a>
+                        @if ($isComingSoon)
+                            <div class="text-xs text-[var(--pm-muted)]">
+                                Sedang dalam tahap pengembangan
+                            </div>
+                            <span class="min-h-[42px] px-4 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-surface-alt)] text-[var(--pm-muted)] text-xs font-semibold inline-flex items-center cursor-not-allowed select-none">
+                                Segera Hadir
+                            </span>
+                        @else
+                            <div class="text-xs text-[var(--pm-muted)] pm-tabular">
+                                Dimainkan: <strong class="text-[var(--pm-text)]">{{ $stat['plays'] }}x</strong>
+                                | Menang: <strong class="text-[var(--pm-success)]">{{ $stat['wins'] }}x</strong>
+                                | Skor Terbaik: <strong class="text-[var(--pm-text)]">{{ $stat['best_score'] }}</strong>
+                            </div>
+                            <a href="{{ route('murid.games.play', $game) }}" class="pm-focus min-h-[42px] px-4 rounded-lg bg-[var(--pm-maroon)] hover:bg-[var(--pm-maroon-hover)] text-white text-xs font-semibold inline-flex items-center">
+                                Mainkan
+                            </a>
+                        @endif
                     </div>
                 </article>
             @endforeach

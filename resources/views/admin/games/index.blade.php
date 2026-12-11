@@ -10,14 +10,8 @@
             <p class="text-sm text-[var(--pm-muted)] mt-1">Atur status aktif global, tingkat kesulitan, reward XP/Koin, dan pantau statistik permainan seluruh murid.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a href="{{ route('admin.word-puzzle.index') }}" class="pm-focus min-h-[42px] px-4 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-surface)] hover:bg-[var(--pm-surface-alt)] text-xs font-semibold inline-flex items-center">
+            <a href="{{ route('admin.word-puzzle.index') }}" class="pm-focus min-h-[42px] px-4 rounded-lg bg-[var(--pm-maroon)] hover:bg-[var(--pm-maroon-hover)] text-white text-xs font-semibold inline-flex items-center">
                 Bank Kata (10 Level)
-            </a>
-            <a href="{{ route('admin.detective.index') }}" class="pm-focus min-h-[42px] px-4 rounded-lg bg-[var(--pm-maroon)] hover:bg-[var(--pm-maroon-hover)] text-white text-xs font-semibold inline-flex items-center">
-                Kelola 10 Kasus Detective
-            </a>
-            <a href="{{ route('admin.quest.index') }}" class="pm-focus min-h-[42px] px-4 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-surface)] hover:bg-[var(--pm-surface-alt)] text-xs font-semibold inline-flex items-center">
-                Kelola Pancasila Quest
             </a>
         </div>
     </div>
@@ -33,7 +27,12 @@
                 @method('PATCH')
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <h2 class="text-lg font-bold">{{ $game->name }}</h2>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg font-bold">{{ $game->name }}</h2>
+                            @if (in_array($game->slug, ['pancasila-detective', 'pancasila-quest'], true))
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[var(--pm-orange-soft)] text-[var(--pm-orange)]">Coming Soon</span>
+                            @endif
+                        </div>
                         <p class="text-xs text-[var(--pm-muted)] pm-tabular mt-0.5">{{ $game->sessions_count }} sesi dimainkan | {{ $game->wins_count }} kemenangan</p>
                     </div>
                     <label class="inline-flex items-center gap-2 text-xs font-semibold">

@@ -21,8 +21,6 @@
                     </select>
                 </form>
             @endif
-            <a href="{{ route('guru.detective.index') }}" class="pm-focus min-h-[40px] px-4 rounded-lg bg-[var(--pm-maroon)] hover:bg-[var(--pm-maroon-hover)] text-white text-xs font-semibold inline-flex items-center">Pantau Detective</a>
-            <a href="{{ route('guru.quest.index') }}" class="pm-focus min-h-[40px] px-4 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-surface)] hover:bg-[var(--pm-surface-alt)] text-xs font-semibold inline-flex items-center">Pantau Quest</a>
         </div>
     </div>
 
@@ -41,7 +39,12 @@
                 @php $setting = $classSettings->get($game->id); @endphp
                 <form method="POST" action="{{ route('guru.games.class-settings.update', [$selectedClass, $game]) }}" class="p-6 rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)] space-y-4">
                     @csrf
-                    <h2 class="text-lg font-bold">{{ $game->name }}</h2>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold">{{ $game->name }}</h2>
+                        @if (in_array($game->slug, ['pancasila-detective', 'pancasila-quest'], true))
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[var(--pm-orange-soft)] text-[var(--pm-orange)]">Coming Soon</span>
+                        @endif
+                    </div>
 
                     <div>
                         <label class="block text-xs font-semibold mb-1">Hubungkan ke Bab (Opsional)</label>

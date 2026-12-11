@@ -20,14 +20,59 @@
         </div>
     @endif
 
+    @php
+        $hasActiveFilter = $filters['q'] !== '' || $filters['status'] !== '' || $filters['sort'] !== 'order_asc';
+    @endphp
+
+    <!-- Pencarian, Filter & Sortir -->
+    <form method="GET" action="{{ route('admin.chapters.index') }}" class="p-4 rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)] grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div class="sm:col-span-5">
+            <label for="q" class="block text-xs font-semibold text-[var(--pm-muted)] mb-1">Cari Judul atau Deskripsi Bab</label>
+            <input id="q" name="q" type="text" value="{{ $filters['q'] }}" placeholder="Ketik kata kunci bab..." class="pm-focus w-full min-h-[44px] px-3.5 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-bg)] text-sm" />
+        </div>
+        <div class="sm:col-span-2">
+            <label for="status" class="block text-xs font-semibold text-[var(--pm-muted)] mb-1">Status</label>
+            <select id="status" name="status" class="pm-focus w-full min-h-[44px] px-3 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-bg)] text-sm">
+                <option value="">Semua</option>
+                <option value="published" @selected($filters['status'] === 'published')>Terbit</option>
+                <option value="draft" @selected($filters['status'] === 'draft')>Draft</option>
+            </select>
+        </div>
+        <div class="sm:col-span-3">
+            <label for="sort" class="block text-xs font-semibold text-[var(--pm-muted)] mb-1">Urutkan</label>
+            <select id="sort" name="sort" class="pm-focus w-full min-h-[44px] px-3 rounded-lg border border-[var(--pm-border)] bg-[var(--pm-bg)] text-sm">
+                <option value="order_asc" @selected($filters['sort'] === 'order_asc')>Urutan Bab (1 → 9)</option>
+                <option value="order_desc" @selected($filters['sort'] === 'order_desc')>Urutan Bab (9 → 1)</option>
+                <option value="title_asc" @selected($filters['sort'] === 'title_asc')>Judul (A → Z)</option>
+                <option value="title_desc" @selected($filters['sort'] === 'title_desc')>Judul (Z → A)</option>
+                <option value="materials_desc" @selected($filters['sort'] === 'materials_desc')>Materi Terbanyak</option>
+                <option value="latest" @selected($filters['sort'] === 'latest')>Terbaru</option>
+            </select>
+        </div>
+        <div class="sm:col-span-2 flex gap-2">
+            <button type="submit" class="pm-focus flex-1 min-h-[44px] px-4 rounded-lg bg-[var(--pm-sky)] text-white text-sm font-semibold">Terapkan</button>
+            @if ($hasActiveFilter)
+                <a href="{{ route('admin.chapters.index') }}" class="pm-focus min-h-[44px] px-3 rounded-lg border border-[var(--pm-border)] text-sm font-semibold inline-flex items-center">Reset</a>
+            @endif
+        </div>
+    </form>
+
     <div class="rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)] overflow-hidden">
         @if ($chapters->isEmpty())
             <div class="p-8 text-center">
-                <h2 class="text-base font-bold">Belum ada bab pembelajaran</h2>
-                <p class="text-sm text-[var(--pm-muted)] mt-1">Tambahkan bab pertama untuk mulai menyusun materi pembelajaran.</p>
-                <div class="mt-4">
-                    <a href="{{ route('admin.chapters.create') }}" class="pm-focus min-h-[44px] px-4 rounded-lg bg-[var(--pm-maroon)] text-white text-sm font-semibold inline-flex items-center">Tambah Bab</a>
-                </div>
+                @if ($hasActiveFilter)
+                    <h2 class="text-base font-bold">Tidak ada bab yang cocok</h2>
+                    <p class="text-sm text-[var(--pm-muted)] mt-1">Ubah kata kunci pencarian atau reset filter untuk melihat seluruh bab.</p>
+                    <div class="mt-4">
+                        <a href="{{ route('admin.chapters.index') }}" class="pm-focus min-h-[44px] px-4 rounded-lg border border-[var(--pm-border)] text-sm font-semibold inline-flex items-center">Tampilkan Semua Bab</a>
+                    </div>
+                @else
+                    <h2 class="text-base font-bold">Belum ada bab pembelajaran</h2>
+                    <p class="text-sm text-[var(--pm-muted)] mt-1">Tambahkan bab pertama untuk mulai menyusun materi pembelajaran.</p>
+                    <div class="mt-4">
+                        <a href="{{ route('admin.chapters.create') }}" class="pm-focus min-h-[44px] px-4 rounded-lg bg-[var(--pm-maroon)] text-white text-sm font-semibold inline-flex items-center">Tambah Bab</a>
+                    </div>
+                @endif
             </div>
         @else
             <div class="overflow-x-auto">

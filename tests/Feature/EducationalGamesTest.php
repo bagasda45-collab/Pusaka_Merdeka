@@ -40,11 +40,13 @@ class EducationalGamesTest extends TestCase
 
         $this->actingAs($this->murid)
             ->get(route('murid.games.play', 'pancasila-detective'))
-            ->assertRedirect(route('murid.detective.index'));
+            ->assertOk()
+            ->assertSee('Segera Hadir');
 
         $this->actingAs($this->murid)
             ->get(route('murid.games.play', 'pancasila-quest'))
-            ->assertRedirect(route('murid.quest.index'));
+            ->assertOk()
+            ->assertSee('Segera Hadir');
     }
 
     public function test_winning_games_saves_sessions_awards_xp_and_unlocks_game_master_badge(): void

@@ -36,7 +36,7 @@
                     ['label' => 'Bab', 'url' => route('admin.chapters.index'), 'active' => request()->routeIs('admin.chapters.*'), 'paths' => ['M4 19.5A2.5 2.5 0 0 1 6.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z']],
                     ['label' => 'Materi', 'url' => route('admin.materials.index'), 'active' => request()->routeIs('admin.materials.*'), 'paths' => ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M8 13h8', 'M8 17h6']],
                     ['label' => 'Kuis', 'url' => route('admin.quizzes.index'), 'active' => request()->routeIs('admin.quizzes.*'), 'paths' => ['M9 11l3 3L22 4', 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11']],
-                    ['label' => 'Game Edukatif', 'url' => route('admin.games.index'), 'active' => request()->routeIs('admin.games.*') || request()->routeIs('admin.word-puzzle.*') || request()->routeIs('admin.detective.*') || request()->routeIs('admin.quest.*'), 'paths' => ['M6 12h4', 'M8 10v4', 'M15 13h.01', 'M18 11h.01', 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7a3 3 0 0 1-5 2.2L13 15h-2l-2 2.2A3 3 0 0 1 4 15V8z']],
+                    ['label' => 'Game Edukatif', 'url' => route('admin.games.index'), 'active' => request()->routeIs('admin.games.*') || request()->routeIs('admin.word-puzzle.*'), 'paths' => ['M6 12h4', 'M8 10v4', 'M15 13h.01', 'M18 11h.01', 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7a3 3 0 0 1-5 2.2L13 15h-2l-2 2.2A3 3 0 0 1 4 15V8z']],
                     ['label' => 'Gamifikasi', 'url' => route('admin.gamification.index'), 'active' => request()->routeIs('admin.gamification.*'), 'paths' => ['M8 21h8', 'M12 17v4', 'M7 4h10v6a5 5 0 0 1-10 0V4z', 'M5 6h2', 'M17 6h2']],
                     ['label' => 'Analitik', 'url' => route('admin.analytics.index'), 'active' => request()->routeIs('admin.analytics.*'), 'paths' => ['M3 3v18h18', 'M7 14l4-4 4 3 5-6']],
                     ['label' => 'Pengumuman', 'url' => route('admin.announcements.index'), 'active' => request()->routeIs('admin.announcements.*'), 'paths' => ['M3 11l18-5v12L3 14v-3z', 'M11 16v4']],
@@ -50,7 +50,7 @@
                     ['label' => 'Materi', 'url' => route('guru.materials.index'), 'active' => request()->routeIs('guru.materials.*'), 'paths' => ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M8 13h8', 'M8 17h6']],
                     ['label' => 'Kuis', 'url' => route('guru.quizzes.index'), 'active' => request()->routeIs('guru.quizzes.*'), 'paths' => ['M9 11l3 3L22 4', 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11']],
                     ['label' => 'Tugas', 'url' => route('guru.assignments.index'), 'active' => request()->routeIs('guru.assignments.*'), 'paths' => ['M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2', 'M9 3h6v4H9z', 'M9 12h6', 'M9 16h4']],
-                    ['label' => 'Game Edukatif', 'url' => route('guru.games.index'), 'active' => request()->routeIs('guru.games.*') || request()->routeIs('guru.detective.*') || request()->routeIs('guru.quest.*'), 'paths' => ['M6 12h4', 'M8 10v4', 'M15 13h.01', 'M18 11h.01', 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7a3 3 0 0 1-5 2.2L13 15h-2l-2 2.2A3 3 0 0 1 4 15V8z']],
+                    ['label' => 'Game Edukatif', 'url' => route('guru.games.index'), 'active' => request()->routeIs('guru.games.*'), 'paths' => ['M6 12h4', 'M8 10v4', 'M15 13h.01', 'M18 11h.01', 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7a3 3 0 0 1-5 2.2L13 15h-2l-2 2.2A3 3 0 0 1 4 15V8z']],
                     ['label' => 'Laporan', 'url' => route('guru.reports.index'), 'active' => request()->routeIs('guru.reports.*'), 'paths' => ['M3 3v18h18', 'M7 14l4-4 4 3 5-6']],
                     ['label' => 'Pengumuman', 'url' => route('guru.announcements.index'), 'active' => request()->routeIs('guru.announcements.*'), 'paths' => ['M3 11l18-5v12L3 14v-3z', 'M11 16v4']],
                 ];
@@ -60,7 +60,7 @@
                     ['label' => 'Materi Belajar', 'url' => route('murid.materials.index'), 'active' => request()->routeIs('murid.materials.*'), 'paths' => ['M4 19.5A2.5 2.5 0 0 1 6.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z']],
                     ['label' => 'Kuis', 'url' => route('murid.quizzes.index'), 'active' => request()->routeIs('murid.quizzes.*'), 'paths' => ['M9 11l3 3L22 4', 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11']],
                     ['label' => 'Tugas', 'url' => route('murid.assignments.index'), 'active' => request()->routeIs('murid.assignments.*'), 'paths' => ['M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2', 'M9 3h6v4H9z', 'M9 12h6', 'M9 16h4']],
-                    ['label' => 'Game Edukatif', 'url' => route('murid.games.index'), 'active' => request()->routeIs('murid.games.*') || request()->routeIs('murid.detective.*') || request()->routeIs('murid.quest.*'), 'paths' => ['M6 12h4', 'M8 10v4', 'M15 13h.01', 'M18 11h.01', 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7a3 3 0 0 1-5 2.2L13 15h-2l-2 2.2A3 3 0 0 1 4 15V8z']],
+                    ['label' => 'Game Edukatif', 'url' => route('murid.games.index'), 'active' => request()->routeIs('murid.games.*'), 'paths' => ['M6 12h4', 'M8 10v4', 'M15 13h.01', 'M18 11h.01', 'M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7a3 3 0 0 1-5 2.2L13 15h-2l-2 2.2A3 3 0 0 1 4 15V8z']],
                     ['label' => 'Pencapaian', 'url' => route('murid.achievements'), 'active' => request()->routeIs('murid.achievements'), 'paths' => ['M8 21h8', 'M12 17v4', 'M7 4h10v6a5 5 0 0 1-10 0V4z', 'M5 6h2', 'M17 6h2']],
                     ['label' => 'Leaderboard', 'url' => route('murid.leaderboard'), 'active' => request()->routeIs('murid.leaderboard'), 'paths' => ['M5 20V10', 'M12 20V4', 'M19 20v-7']],
                     ['label' => 'Profil', 'url' => route('profile.show'), 'active' => request()->routeIs('profile.*'), 'paths' => ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z']],
@@ -88,6 +88,7 @@
         }
         $activeLabel = $navItems[$activeIndex]['label'] ?? 'Pusaka Merdeka';
         $rowHeight = 44;
+        $hideSidebar = \Illuminate\Support\Facades\View::hasSection('hide_sidebar');
     @endphp
 
     <div
@@ -110,8 +111,9 @@
         @keydown.escape.window="mobileOpen = false"
         class="min-h-screen flex bg-[var(--pm-bg)]"
     >
-        <!-- Desktop Animated Collapsible Sidebar (Seragam Publik & Masuk) -->
-        <aside
+        @unless ($hideSidebar)
+            <!-- Desktop Animated Collapsible Sidebar (Seragam Publik & Masuk) -->
+            <aside
             aria-label="Navigasi utama"
             :class="open ? 'w-60' : 'w-[64px]'"
             class="hidden md:flex shrink-0 flex-col sticky top-0 h-screen border-r border-[var(--pm-border)] bg-[var(--pm-surface-alt)]/60 p-2.5 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
@@ -237,21 +239,30 @@
                 @endauth
             </nav>
         </div>
+        @endunless
 
         <!-- Area Konten Utama -->
         <div class="flex-1 min-w-0 flex flex-col">
             <header class="sticky top-0 z-20 h-14 border-b border-[var(--pm-border)] bg-[var(--pm-surface)]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button
-                        type="button"
-                        @click="mobileOpen = true"
-                        aria-label="Buka menu navigasi"
-                        class="md:hidden pm-focus min-h-[40px] min-w-[40px] rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)] hover:bg-[var(--pm-surface-alt)] flex items-center justify-center shrink-0"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                    </button>
+                    @unless ($hideSidebar)
+                        <button
+                            type="button"
+                            @click="mobileOpen = true"
+                            aria-label="Buka menu navigasi"
+                            class="md:hidden pm-focus min-h-[40px] min-w-[40px] rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)] hover:bg-[var(--pm-surface-alt)] flex items-center justify-center shrink-0"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                    @else
+                        <img
+                            src="{{ asset('images/logo-pusaka-merdeka.png') }}"
+                            alt="Logo Pusaka Merdeka"
+                            class="w-7 h-7 shrink-0 object-contain"
+                        >
+                    @endunless
                     <div class="flex items-center gap-2 text-xs sm:text-sm min-w-0">
                         <span class="hidden sm:inline text-[var(--pm-muted)]">Pusaka Merdeka</span>
                         <span class="hidden sm:inline text-[var(--pm-border)]">/</span>

@@ -6,12 +6,10 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChapterController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DetectiveController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GamificationController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MediaController;
-use App\Http\Controllers\QuestController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\UserController;
@@ -82,14 +80,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/word-puzzle/{wordLevel}/questions', [GameController::class, 'storeWordQuestion'])->name('word-puzzle.questions.store');
     Route::delete('/word-puzzle/questions/{wordQuestion}', [GameController::class, 'destroyWordQuestion'])->name('word-puzzle.questions.destroy');
 
-    Route::get('/detective', [DetectiveController::class, 'index'])->name('detective.index');
-    Route::patch('/detective/cases/{detectiveCase}', [DetectiveController::class, 'updateCase'])->name('detective.cases.update');
-    Route::post('/detective/cases/{detectiveCase}/evidence', [DetectiveController::class, 'storeEvidence'])->name('detective.evidence.store');
-
-    Route::get('/quest', [QuestController::class, 'index'])->name('quest.index');
-    Route::patch('/quest/missions/{questMission}', [QuestController::class, 'updateMission'])->name('quest.missions.update');
-    Route::patch('/quest/puzzles/{questPuzzle}', [QuestController::class, 'updatePuzzle'])->name('quest.puzzles.update');
-
     Route::get('/analytics', [SystemController::class, 'analytics'])->name('analytics.index');
     Route::get('/analytics/export', [SystemController::class, 'exportAnalyticsCsv'])->name('analytics.export');
 
@@ -116,8 +106,6 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::post('/assignments/{assignment}/submissions/{submission}/grade', [AssignmentController::class, 'grade'])->name('assignments.grade');
     Route::get('/games', [GameController::class, 'index'])->name('games.index');
     Route::post('/games/{schoolClass}/{game}', [GameController::class, 'updateClassSetting'])->name('games.class-settings.update');
-    Route::get('/detective', [DetectiveController::class, 'index'])->name('detective.index');
-    Route::get('/quest', [QuestController::class, 'index'])->name('quest.index');
     Route::get('/reports', [SystemController::class, 'guruReports'])->name('reports.index');
     Route::get('/reports/export', [SystemController::class, 'exportGuruReportCsv'])->name('reports.export');
     Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
@@ -143,19 +131,4 @@ Route::middleware(['auth', 'role:murid'])->prefix('murid')->name('murid.')->grou
     Route::get('/games/{game}', [GameController::class, 'play'])->name('games.play');
     Route::post('/games/{game}/sessions', [GameController::class, 'storeSession'])->name('games.sessions.store');
     Route::post('/games/word-puzzle/{wordLevel}/complete', [GameController::class, 'completeWordLevel'])->name('word-puzzle.complete');
-
-    Route::get('/detective', [DetectiveController::class, 'index'])->name('detective.index');
-    Route::get('/detective/cases/{detectiveCase}', [DetectiveController::class, 'play'])->name('detective.play');
-    Route::post('/detective/sessions/{session}/evidence/{evidence}', [DetectiveController::class, 'inspect'])->name('detective.inspect');
-    Route::post('/detective/sessions/{session}/questions/{question}', [DetectiveController::class, 'ask'])->name('detective.ask');
-    Route::post('/detective/sessions/{session}/analyses/{analysis}', [DetectiveController::class, 'analyze'])->name('detective.analyze');
-    Route::post('/detective/sessions/{session}/verdicts/{verdict}', [DetectiveController::class, 'verdict'])->name('detective.verdict');
-
-    Route::get('/quest', [QuestController::class, 'index'])->name('quest.index');
-    Route::get('/quest/state', [QuestController::class, 'state'])->name('quest.state');
-    Route::post('/quest/position', [QuestController::class, 'savePosition'])->name('quest.position');
-    Route::post('/quest/npcs/{questNpc}/talk', [QuestController::class, 'talkNpc'])->name('quest.npcs.talk');
-    Route::post('/quest/puzzles/{questPuzzle}/submit', [QuestController::class, 'submitPuzzle'])->name('quest.puzzles.submit');
-    Route::post('/quest/boss/submit', [QuestController::class, 'submitBoss'])->name('quest.boss.submit');
-    Route::post('/quest/restore-hearts', [QuestController::class, 'restoreHearts'])->name('quest.restore-hearts');
 });

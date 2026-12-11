@@ -41,9 +41,6 @@ class SystemController extends Controller
             'sessions as wins_count' => fn ($q) => $q->where('is_won', true),
         ])->orderBy('id')->get();
 
-        $detectiveSolved = DB::table('detective_sessions')->whereNotNull('completed_at')->count();
-        $questBossWins = DB::table('quest_player_progress')->where('boss_defeated', true)->count();
-
         $levels = Level::orderBy('min_xp')->get();
         $xpRows = DB::table('student_xp')->get();
         $xpByUser = $xpRows->pluck('total_xp', 'user_id');
@@ -70,7 +67,7 @@ class SystemController extends Controller
         return view('admin.analytics.index', compact(
             'totalStudents', 'totalTeachers', 'publishedMaterials', 'completedMaterialsCount',
             'quizAttemptsCount', 'avgQuizScore', 'avgAssignmentScore', 'totalSubmissions',
-            'gamesBreakdown', 'detectiveSolved', 'questBossWins', 'levelDistribution', 'topStudents'
+            'gamesBreakdown', 'levelDistribution', 'topStudents'
         ));
     }
 

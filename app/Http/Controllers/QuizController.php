@@ -32,16 +32,46 @@ class QuizController extends Controller
             return view('murid.quizzes.index', compact('quizzes', 'myAttempts'));
         }
 
-        if ($user->hasRole(Role::GURU)) {
-            $quizzes = Quiz::with(['chapter', 'schoolClass'])->withCount(['questions', 'attempts'])
-                ->where('created_by', $user->id)->latest()->paginate(15);
+        $filters = [
+            'q' => trim((string) $request->query('q', '')),
+            'status' => (string) $request->query('status', ''),
+            'sort' => (string) $request->query('sort', 'latest'),
+        ];
 
-            return view('guru.quizzes.index', compact('quizzes'));
+        $isGuru = $user->hasRole(Role::GURU);
+        $query = Quiz::with($isGuru ? ['chapter', 'schoolClass'] : ['chapter', 'schoolClass', 'author'])
+            ->withCount(['questions', 'attempts']);
+
+        if ($isGuru) {
+            $query->where('created_by', $user->id);
         }
 
-        $quizzes = Quiz::with(['chapter', 'schoolClass', 'author'])->withCount(['questions', 'attempts'])->latest()->paginate(15);
+        if ($filters['q'] !== '') {
+            $search = $filters['q'];
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
 
-        return view('admin.quizzes.index', compact('quizzes'));
+        if ($filters['status'] === 'published') {
+            $query->where('is_published', true);
+        } elseif ($filters['status'] === 'draft') {
+            $query->where('is_published', false);
+        }
+
+        match ($filters['sort']) {
+            'oldest' => $query->oldest(),
+            'title_asc' => $query->orderBy('title'),
+            'title_desc' => $query->orderByDesc('title'),
+            'questions_desc' => $query->orderByDesc('questions_count')->latest(),
+            'attempts_desc' => $query->orderByDesc('attempts_count')->latest(),
+            default => $query->latest(),
+        };
+
+        $quizzes = $query->paginate(15)->withQueryString();
+
+        return view($isGuru ? 'guru.quizzes.index' : 'admin.quizzes.index', compact('quizzes', 'filters'));
     }
 
     public function show(Request $request, int $id): View

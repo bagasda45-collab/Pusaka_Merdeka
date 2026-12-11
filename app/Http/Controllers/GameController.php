@@ -117,11 +117,8 @@ class GameController extends Controller
         $game = $this->findGame($gameKey);
         abort_unless($game->is_active, 404);
 
-        if ($game->slug === 'pancasila-detective') {
-            return redirect()->route('murid.detective.index');
-        }
-        if ($game->slug === 'pancasila-quest') {
-            return redirect()->route('murid.quest.index');
+        if (in_array($game->slug, ['pancasila-detective', 'pancasila-quest'], true)) {
+            return view('murid.games.coming-soon', compact('game'));
         }
 
         $viewName = match ($game->slug) {
@@ -181,6 +178,7 @@ class GameController extends Controller
     {
         $game = $this->findGame($gameKey);
         abort_unless($game->is_active, 404);
+        abort_if(in_array($game->slug, ['pancasila-detective', 'pancasila-quest'], true), 404);
 
         $validated = $request->validate([
             'mode' => ['nullable', 'string', 'max:60'],

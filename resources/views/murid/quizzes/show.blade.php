@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $quiz->title . ' - Pusaka Merdeka')
+@section('hide_sidebar', true)
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">

@@ -11,20 +11,47 @@ use Illuminate\View\View;
 
 class ChapterController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = [
+            'q' => trim((string) $request->query('q', '')),
+            'status' => (string) $request->query('status', ''),
+            'sort' => (string) $request->query('sort', 'order_asc'),
+        ];
+
         $subjects = DB::table('subjects')->get()->keyBy('id');
-        $chapters = Chapter::query()
-            ->withCount('materials')
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->paginate(15);
+        $query = Chapter::query()->withCount('materials');
+
+        if ($filters['q'] !== '') {
+            $search = $filters['q'];
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($filters['status'] === 'published') {
+            $query->where('is_published', true);
+        } elseif ($filters['status'] === 'draft') {
+            $query->where('is_published', false);
+        }
+
+        match ($filters['sort']) {
+            'order_desc' => $query->orderByDesc('sort_order')->orderByDesc('id'),
+            'title_asc' => $query->orderBy('title'),
+            'title_desc' => $query->orderByDesc('title'),
+            'materials_desc' => $query->orderByDesc('materials_count')->orderBy('sort_order'),
+            'latest' => $query->latest(),
+            default => $query->orderBy('sort_order')->orderBy('id'),
+        };
+
+        $chapters = $query->paginate(15)->withQueryString();
 
         $chapters->getCollection()->each(function (Chapter $c) use ($subjects) {
             $c->subject = $subjects->get($c->subject_id);
         });
 
-        return view('admin.chapters.index', compact('chapters'));
+        return view('admin.chapters.index', compact('chapters', 'filters'));
     }
 
     public function create(): View

@@ -65,13 +65,19 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <article class="p-6 rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)]">
-                <h3 class="text-lg font-bold">1. Pancasila Quest</h3>
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold">1. Pancasila Quest</h3>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded bg-[var(--pm-orange-soft)] text-[var(--pm-orange)]">Coming Soon</span>
+                </div>
                 <p class="text-sm text-[var(--pm-muted)] mt-2 leading-relaxed">
                     Permainan petualangan menjelajahi empat area: Dasar Negara, Bhinneka Tunggal Ika, Hak dan Kewajiban, serta Negara Kesatuan Republik Indonesia untuk membuka misi dan tantangan akhir.
                 </p>
             </article>
             <article class="p-6 rounded-xl border border-[var(--pm-border)] bg-[var(--pm-surface)]">
-                <h3 class="text-lg font-bold">2. Pancasila Detective</h3>
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold">2. Pancasila Detective</h3>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded bg-[var(--pm-orange-soft)] text-[var(--pm-orange)]">Coming Soon</span>
+                </div>
                 <p class="text-sm text-[var(--pm-muted)] mt-2 leading-relaxed">
                     Siswa berperan sebagai detektif yang membaca kronologi kejadian, mengumpulkan bukti, menganalisis konflik sosial, dan menentukan solusi berdasarkan nilai Pancasila.
                 </p>

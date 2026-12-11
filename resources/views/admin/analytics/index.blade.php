@@ -74,16 +74,6 @@
                         </div>
                     </div>
                 @endforeach
-                <div class="grid grid-cols-2 gap-3 pt-1">
-                    <div class="p-3 rounded-lg bg-[var(--pm-bg)] border border-[var(--pm-border)] text-xs">
-                        <span class="text-[var(--pm-muted)]">Kasus Detective Tuntas</span>
-                        <p class="text-lg font-extrabold mt-0.5 pm-tabular">{{ $detectiveSolved }}</p>
-                    </div>
-                    <div class="p-3 rounded-lg bg-[var(--pm-bg)] border border-[var(--pm-border)] text-xs">
-                        <span class="text-[var(--pm-muted)]">Boss NKRI Dikalahkan</span>
-                        <p class="text-lg font-extrabold mt-0.5 pm-tabular">{{ $questBossWins }}</p>
-                    </div>
-                </div>
             </div>
         </section>
     </div>
